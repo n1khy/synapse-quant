@@ -1,0 +1,6 @@
+services:
+  synapse-quant:
+    build: .
+    container_name: synapse-quant-dev
+    volumes:
+      - .:/app
