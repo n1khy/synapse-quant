@@ -1,40 +1,42 @@
-# ⚡ synapse-quant
+# synapse-quant
 
-[![Lunar Paradox](https://img.shields.io/badge/Organization-Lunar_Paradox-0a0e1a?style=for-the-badge&logo=probot&logoColor=d7b886)](https://lunarparadox.com)
-
-> Hardware-Accelerated 1.58-Bit Ternary & INT2 Matrix GEMM Engine in WebGPU & WGSL.
+TypeScript quantization primitives, WGSL compute shaders, and minimal Python helpers for ternary (1.58-bit), INT2, INT4, NF4, INT8, and FP8 weights.
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![WebGPU](https://img.shields.io/badge/WebGPU-WGSL-red.svg)](https://www.w3.org/TR/webgpu/)
 
-`synapse-quant` provides hardware-accelerated matrix-vector multiplication (GEMV/GEMM) compute shaders designed for 1.58-bit ternary ($\{-1, 0, 1\}$) and INT2 quantized Large Language Models (BitNet b1.58 architecture).
+## What's Inside
 
----
+All public TypeScript exports are re-exported from `src/index.ts`:
 
-## 🚀 Key Features
+- **WebGPU Engine & Tensors**: `SynapseEngine`, `GemmOptions`, `TernaryTensor`, `TensorShape`, `BenchmarkSuite`, `BenchmarkResult`
+- **WGSL Shaders**: `ternaryGemmShader`, `bitpackShader`, `INT4_GEMM_WGSL`, `INT2_GEMM_WGSL`
+- **Quantizers & Packers**: `BitPacker`, `Int4Packer`, `Int2Packer`, `Nf4Packer`, `Fp8Format`, `BlockQuantizer` (`QuantizedBlockTensor`), `PerChannelInt8`
+- **CPU Reference Kernels**: `CpuInt4Gemm`, `CpuInt4Gemv`, `TernaryDotProduct`
+- **Calibration & Pipeline**: `SalienceEstimator` (AWQ), `ActivationQuantizer`, `SmoothScaleSolver` (SmoothQuant), `OutlierSplitter`, `ClipOptimizer`, `ScalarKMeans`, `UnifiedQuantPipeline` (`QuantPrecision`, `QuantPipelineResult`)
+- **Metrics & Sizing**: `CosineSimilarity`, `QuantDistortion`, `VramCalculator`
 
-- **Bit-Packed Kernels**: Packs four 2-bit weights into a single byte (`Uint8`), delivering 8x memory reduction over FP16.
-- **Hardware WGSL Compute**: Direct WGSL compute pipeline with workgroup shared memory tiling and fused multiply-accumulate.
-- **Cross-Platform**: Dual bindings in TypeScript and Python (`synapse_quant`).
+Python helpers under `src/synapse_quant/`:
 
----
+- `synapse_quant.quantize`: `calculate_scale`, `quantize_symmetric`, `get_version`
+- `synapse_quant.dequantize`: `dequantize_symmetric`
+- `synapse_quant.int4`: `dequantize_int4`
 
-## 🧪 Testing
+See [docs/QUANTIZATION_ARCHITECTURE.md](docs/QUANTIZATION_ARCHITECTURE.md) for the kernel layout notes.
+
+## Build & Test
 
 ```bash
-# Python test suite
-pytest tests/
-
-# TypeScript / Vitest suite
+npm install
+npm run build
 npm test
 ```
 
----
+Python tests (requires `numpy` and `pytest`):
 
-## 📄 License
+```bash
+PYTHONPATH=src pytest tests/
+```
 
-Apache 2.0 © [n1khy](https://github.com/n1khy)
+## License
 
----
-
-*A component of the [Lunar Paradox](https://lunarparadox.com) applied systems & graphics laboratory. Engineered by n1khy.*
+Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).

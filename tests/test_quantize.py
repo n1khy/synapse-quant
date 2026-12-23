@@ -1,4 +1,3 @@
-import pytest
 import numpy as np
 from synapse_quant.quantize import calculate_scale
 
